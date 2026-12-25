@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   inspect-environment:
-    name: Inspect execution environment
+    name: Inspect execution environment test
     runs-on: ubuntu-latest
 
     steps:
