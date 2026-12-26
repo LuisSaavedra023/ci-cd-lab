@@ -1,18 +1,14 @@
 
-name: CI - Job Orchestration
+name: CI - Node.js Backend
 
 on:
   push:
     branches:
       - main
-    paths:
-      - '.github/workflows/**'
 
   pull_request:
     branches:
       - main
-    paths:
-      - '.github/workflows/**'
 
   workflow_dispatch:
 
@@ -20,80 +16,26 @@ permissions:
   contents: read
 
 jobs:
-
-  prepare:
-    name: Prepare pipeline
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    outputs:
-      run_label: ${{ steps.metadata.outputs.run_label }}
+  validate:
+    name: Validate Node.js application
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
 
     steps:
-      - name: Generate metadata
-        id: metadata
-        run: |
-          echo "run_label=run-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-  testing:
-    name: Execute tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
 
-    steps:
-      - name: Simulate tests
-        run: |
-          echo "TESTING: started"
-          sleep 8
-          echo "TESTING: completed successfully"
+      - name: Install dependencies
+        run: npm ci
 
-  lint:
-    name: Analyze code quality
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+      - name: TypeScript typecheck
+        run: npm run typecheck
 
-    steps:
-      - name: Simulate lint
-        run: |
-          echo "LINT: started"
-          sleep 8
-          echo "LINT: completed successfully"
-
-  build:
-    name: Build application
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    needs: [prepare, testing, lint]
-
-    steps:
-      - name: Consume job output
-        env:
-          RUN_LABEL: ${{ needs.prepare.outputs.run_label }}
-        run: |
-          echo "BUILD: started"
-          echo "Pipeline label: $RUN_LABEL"
-          echo "BUILD: completed successfully"
-
-  report:
-    name: Pipeline report
-    runs-on: ubuntu-latest
-
-    needs: [prepare, testing, lint, build]
-
-    if: ${{ always() }}
-
-    steps:
-      - name: Display execution results
-        env:
-          PREPARE_RESULT: ${{ needs.prepare.result }}
-          TESTING_RESULT: ${{ needs.testing.result }}
-          LINT_RESULT: ${{ needs.lint.result }}
-          BUILD_RESULT: ${{ needs.build.result }}
-          RUN_LABEL: ${{ needs.prepare.outputs.run_label }}
-        run: |
-          echo "Pipeline: $RUN_LABEL"
-          echo "Prepare: $PREPARE_RESULT"
-          echo "Testing: $TESTING_RESULT"
-          echo "Lint: $LINT_RESULT"
-          echo "Build: $BUILD_RESULT"
+      - name: Execute Jest tests
+        run: npm test
