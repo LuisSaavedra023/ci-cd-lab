@@ -1,0 +1,68 @@
+
+name: Runner - Environment Inspection
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/runner-inspection.yml'
+
+permissions:
+  contents: read
+
+env:
+  APPLICATION_NAME: ci-cd-lab
+  APP_MODE: workflow
+
+jobs:
+  inspect-runner:
+    name: Inspect GitHub Runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    env:
+      APP_MODE: job
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Display runner information
+        env:
+          WORKSPACE_CONTEXT: ${{ github.workspace }}
+          RUNNER_CONTEXT: ${{ runner.os }}
+        run: |
+          echo "Application: $APPLICATION_NAME"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          echo "Runner environment: $RUNNER_ENVIRONMENT"
+          echo "Runner context: $RUNNER_CONTEXT"
+          echo "Workspace environment: $GITHUB_WORKSPACE"
+          echo "Workspace context: $WORKSPACE_CONTEXT"
+          echo "Current directory: $(pwd)"
+          echo "Temporary directory: $RUNNER_TEMP"
+
+      - name: Inspect job environment variable
+        run: |
+          echo "APP_MODE: $APP_MODE"
+
+      - name: Override environment variable
+        env:
+          APP_MODE: step
+        run: |
+          echo "APP_MODE: $APP_MODE"
+
+      - name: Verify job environment variable
+        run: |
+          echo "APP_MODE: $APP_MODE"
+
+      - name: Create application version variable
+        run: |
+          echo "APP_VERSION=1.0.0" >> "$GITHUB_ENV"
+
+      - name: Read application version
+        run: |
+          echo "Application version: $APP_VERSION"

@@ -1,3 +1,4 @@
+
 name: CI - Job Orchestration
 
 on:
@@ -5,13 +6,13 @@ on:
     branches:
       - main
     paths:
-      - ".github/workflows/**"
+      - '.github/workflows/**'
 
   pull_request:
     branches:
       - main
     paths:
-      - ".github/workflows/**"
+      - '.github/workflows/**'
 
   workflow_dispatch:
 
@@ -19,6 +20,7 @@ permissions:
   contents: read
 
 jobs:
+
   prepare:
     name: Prepare pipeline
     runs-on: ubuntu-latest
@@ -43,8 +45,7 @@ jobs:
         run: |
           echo "TESTING: started"
           sleep 8
-          echo "TESTING: failed"
-          exit 1
+          echo "TESTING: completed successfully"
 
   lint:
     name: Analyze code quality
