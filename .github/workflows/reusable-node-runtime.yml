@@ -1,0 +1,25 @@
+
+name: Reusable Node Runtime
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version
+        required: false
+        type: string
+        default: '22'
+
+jobs:
+  inspect-runtime:
+    name: Inspect Node.js runtime
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node runtime
+        uses: ./.github/actions/setup-node-runtime
+        with:
+          node-version: ${{ inputs.node-version }}

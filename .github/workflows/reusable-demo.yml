@@ -1,0 +1,17 @@
+
+name: Reusable Workflow Caller
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node-runtime:
+    name: Execute reusable workflow
+
+    uses: ./.github/workflows/reusable-node-runtime.yml
+
+    with:
+      node-version: '22'

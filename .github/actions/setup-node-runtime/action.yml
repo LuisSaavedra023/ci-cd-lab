@@ -1,0 +1,28 @@
+
+name: Setup Node.js Runtime
+
+description: Configure Node.js and display runtime information
+
+inputs:
+  node-version:
+    description: Node.js version to install
+    required: false
+    default: '22'
+
+runs:
+  using: composite
+
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Display Node.js information
+      shell: bash
+      run: |
+        echo "Node.js version:"
+        node --version
+
+        echo "npm version:"
+        npm --version
