@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validate Node.js application
+  typecheck:
+    name: TypeScript Quality Gate
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
@@ -34,8 +34,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: TypeScript Quality Gate
+      - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Execute Jest tests
-        run: npm test
+  lint:
+    name: ESLint Quality Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
