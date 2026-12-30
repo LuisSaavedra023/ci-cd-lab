@@ -5,7 +5,7 @@ import type {
   CreateClientInput,
 } from "../../src/modules/clients/client.types";
 
-import type { ClientRepository } from "../../src/modules/clients/client.repository";
+// import type { ClientRepository } from "../../src/modules/clients/client.repository";
 
 import { ClientService } from "../../src/modules/clients/client.service";
 
@@ -24,7 +24,10 @@ const mockClientInput: CreateClientInput = {
 
 const createRepositoryMock = () => {
   const findByEmail = jest.fn(
-    async (_email: string): Promise<Client | null> => null,
+    async (_email: string): Promise<Client | null> => {
+      console.log(_email);
+      return null
+    },
   );
 
   const create = jest.fn(

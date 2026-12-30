@@ -1,0 +1,165 @@
+
+name: CI - Optimization Lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      architecture:
+        description: "Selecciona la arquitectura que deseas probar"
+        required: true
+        type: choice
+        default: parallel-cache
+        options:
+          - parallel-no-cache
+          - single-job
+          - parallel-cache
+
+permissions:
+  contents: read
+
+jobs:
+  # ==========================================
+  # ARQUITECTURA A Y C
+  # Tres Jobs independientes
+  # ==========================================
+
+  typecheck:
+    name: TypeScript Quality Gate
+    if: inputs.architecture == 'parallel-no-cache' || inputs.architecture == 'parallel-cache'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js without cache
+        if: inputs.architecture == 'parallel-no-cache'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Setup Node.js with npm cache
+        if: inputs.architecture == 'parallel-cache'
+        id: setup-node-cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Report cache status
+        if: inputs.architecture == 'parallel-cache'
+        run: 'echo "npm cache hit: ${{ steps.setup-node-cache.outputs.cache-hit }}"'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+  lint:
+    name: ESLint Quality Gate
+    if: inputs.architecture == 'parallel-no-cache' || inputs.architecture == 'parallel-cache'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js without cache
+        if: inputs.architecture == 'parallel-no-cache'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Setup Node.js with npm cache
+        if: inputs.architecture == 'parallel-cache'
+        id: setup-node-cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Report cache status
+        if: inputs.architecture == 'parallel-cache'
+        run: 'echo "npm cache hit: ${{ steps.setup-node-cache.outputs.cache-hit }}"'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+  tests:
+    name: Jest Quality Gate
+    if: inputs.architecture == 'parallel-no-cache' || inputs.architecture == 'parallel-cache'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js without cache
+        if: inputs.architecture == 'parallel-no-cache'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Setup Node.js with npm cache
+        if: inputs.architecture == 'parallel-cache'
+        id: setup-node-cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Report cache status
+        if: inputs.architecture == 'parallel-cache'
+        run: 'echo "npm cache hit: ${{ steps.setup-node-cache.outputs.cache-hit }}"'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Execute Jest tests with coverage
+        run: npm run test:ci
+
+  # ==========================================
+  # ARQUITECTURA B
+  # Un Job con múltiples Steps
+  # ==========================================
+
+  quality-gates-single:
+    name: All Quality Gates - Single Job
+    if: inputs.architecture == 'single-job'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js without cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Execute Jest tests with coverage
+        run: npm run test:ci
